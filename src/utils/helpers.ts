@@ -46,11 +46,11 @@ export function getCalendarPadding(year: number, month: number): number {
 // ─── Mock Data ───
 
 export const MOCK_EMPLOYEES: Employee[] = [
-  { id: 'e1', name: '张三', department: '技术部', color: EMPLOYEE_COLORS[0] },
-  { id: 'e2', name: '李四', department: '产品部', color: EMPLOYEE_COLORS[1] },
-  { id: 'e3', name: '王五', department: '设计部', color: EMPLOYEE_COLORS[2] },
-  { id: 'e4', name: '赵六', department: '技术部', color: EMPLOYEE_COLORS[3] },
-  { id: 'e5', name: '陈七', department: '市场部', color: EMPLOYEE_COLORS[4] },
+  { id: 'e1', name: 'David', department: '技术部', color: EMPLOYEE_COLORS[0] },
+  { id: 'e2', name: 'Niko', department: '产品部', color: EMPLOYEE_COLORS[1] },
+  { id: 'e3', name: 'Sarah', department: '设计部', color: EMPLOYEE_COLORS[2] },
+  { id: 'e4', name: 'Mike', department: '技术部', color: EMPLOYEE_COLORS[3] },
+  { id: 'e5', name: 'Emma', department: '市场部', color: EMPLOYEE_COLORS[4] },
 ]
 
 const today = new Date()

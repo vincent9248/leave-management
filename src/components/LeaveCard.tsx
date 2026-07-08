@@ -1,5 +1,6 @@
+import { useLang } from '../i18n'
 import type { LeaveRecord } from '../types'
-import { LEAVE_TYPE_LABELS, LEAVE_TYPE_COLORS } from '../types'
+import { LEAVE_TYPE_COLORS } from '../types'
 import { calcDuration, fmtDateRange } from '../utils/helpers'
 import { Calendar, Clock, Trash2, ChevronRight } from 'lucide-react'
 
@@ -14,6 +15,7 @@ interface LeaveCardProps {
 
 export default function LeaveCard({ leave, onEdit, onExtend, onCancel, showActions = false, compact = false }: LeaveCardProps) {
   const duration = calcDuration(leave.startDate, leave.endDate)
+  const { t } = useLang()
 
   return (
     <div
@@ -37,16 +39,16 @@ export default function LeaveCard({ leave, onEdit, onExtend, onCancel, showActio
                 color: LEAVE_TYPE_COLORS[leave.type],
               }}
             >
-              {LEAVE_TYPE_LABELS[leave.type]}
+              {t('leaveTypes.' + leave.type)}
             </span>
             {leave.status === 'cancelled' && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-500">
-                已取消
+                {t('status.cancelled')}
               </span>
             )}
             {leave.status === 'completed' && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
-                已结束
+                {t('status.completed')}
               </span>
             )}
           </div>
@@ -60,7 +62,7 @@ export default function LeaveCard({ leave, onEdit, onExtend, onCancel, showActio
           {/* duration */}
           <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
             <Clock className="w-3 h-3" />
-            <span>共 {duration} 天</span>
+            <span>{duration} {t('status.days')}</span>
           </div>
 
           {/* reason */}
@@ -77,7 +79,7 @@ export default function LeaveCard({ leave, onEdit, onExtend, onCancel, showActio
                 onClick={(e) => { e.stopPropagation(); onExtend() }}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors cursor-pointer whitespace-nowrap"
               >
-                延长
+                {t('leaveList.extend')}
               </button>
             )}
             {onCancel && (
@@ -86,12 +88,12 @@ export default function LeaveCard({ leave, onEdit, onExtend, onCancel, showActio
                 className="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
                 <Trash2 className="w-3 h-3" />
-                取消
+                {t('leaveList.cancel')}
               </button>
             )}
             {onEdit && (
               <div className="flex items-center gap-0.5 text-xs text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity justify-end">
-                修改 <ChevronRight className="w-3 h-3" />
+                {t('employeeManager.edit')} <ChevronRight className="w-3 h-3" />
               </div>
             )}
           </div>

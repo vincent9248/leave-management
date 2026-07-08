@@ -1,4 +1,5 @@
 import { useStore } from './store/useStore'
+import { useLang } from './i18n'
 import EmployeeSelect from './components/EmployeeSelect'
 import Layout from './components/Layout'
 import Calendar from './components/Calendar'
@@ -14,20 +15,23 @@ export default function App() {
   const showForm = useStore((s) => s.showForm)
   const activeTab = useStore((s) => s.activeTab)
   const setActiveTab = useStore((s) => s.setActiveTab)
+  const { t } = useLang()
 
   if (!currentEmployeeId) {
     return <EmployeeSelect />
   }
 
+  const tabs = [
+    { key: 'my-leaves' as const, label: t('tabs.myLeaves') },
+    { key: 'overview' as const, label: t('tabs.overview') },
+    { key: 'employees' as const, label: t('tabs.employees') },
+  ]
+
   return (
     <Layout>
       {/* tab bar */}
       <div className="flex gap-1 mb-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-1">
-        {[
-          { key: 'my-leaves' as const, label: '我的休假' },
-          { key: 'overview' as const, label: '全局总览' },
-          { key: 'employees' as const, label: '员工管理' },
-        ].map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}

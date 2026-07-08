@@ -1,8 +1,10 @@
 import { useStore } from '../store/useStore'
+import { useLang } from '../i18n'
 
 export default function EmployeeSelect() {
   const employees = useStore((s) => s.employees)
   const setCurrentEmployee = useStore((s) => s.setCurrentEmployee)
+  const { t } = useLang()
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 flex items-center justify-center p-6">
@@ -12,8 +14,8 @@ export default function EmployeeSelect() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white text-3xl mb-4 shadow-lg shadow-indigo-200">
             📅
           </div>
-          <h1 className="text-2xl font-semibold text-slate-800">员工请假管理系统</h1>
-          <p className="text-slate-500 mt-1">请选择你的身份进入系统</p>
+          <h1 className="text-2xl font-semibold text-slate-800">{t('employeeSelect.title')}</h1>
+          <p className="text-slate-500 mt-1">{t('employeeSelect.subtitle')}</p>
         </div>
 
         {/* employee list */}

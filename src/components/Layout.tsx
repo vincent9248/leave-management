@@ -1,15 +1,22 @@
 import { useStore } from '../store/useStore'
-import { LogOut } from 'lucide-react'
+import { useLang, type Lang } from '../i18n'
+import { LogOut, Languages } from 'lucide-react'
 
 interface LayoutProps {
   children: React.ReactNode
 }
+
+const langOptions: { key: Lang; label: string }[] = [
+  { key: 'en', label: 'EN' },
+  { key: 'zh', label: '中' },
+]
 
 export default function Layout({ children }: LayoutProps) {
   const currentEmployeeId = useStore((s) => s.currentEmployeeId)
   const setCurrentEmployee = useStore((s) => s.setCurrentEmployee)
   const employees = useStore((s) => s.employees)
   const emp = employees.find((e) => e.id === currentEmployeeId)
+  const { t, lang, setLang } = useLang()
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -23,13 +30,31 @@ export default function Layout({ children }: LayoutProps) {
                 📅
               </div>
               <div>
-                <h1 className="font-semibold text-slate-800 text-base leading-tight">请假管理</h1>
-                <p className="text-xs text-slate-400 leading-tight">Leave Management</p>
+                <h1 className="font-semibold text-slate-800 text-base leading-tight">{t('app.title')}</h1>
+                <p className="text-xs text-slate-400 leading-tight">{t('app.subtitle')}</p>
               </div>
             </div>
 
-            {/* right: employee info */}
-            <div className="flex items-center gap-3">
+            {/* right */}
+            <div className="flex items-center gap-2">
+              {/* language switcher */}
+              <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+                <Languages className="w-3.5 h-3.5 text-slate-400 ml-1" />
+                {langOptions.map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setLang(opt.key)}
+                    className={`px-2 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                      lang === opt.key
+                        ? 'bg-white text-indigo-600 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
               {emp && (
                 <>
                   <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50">
@@ -47,7 +72,7 @@ export default function Layout({ children }: LayoutProps) {
                   <button
                     onClick={() => setCurrentEmployee('')}
                     className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
-                    title="切换员工"
+                    title={t('layout.switchEmployee')}
                   >
                     <LogOut className="w-4 h-4" />
                   </button>

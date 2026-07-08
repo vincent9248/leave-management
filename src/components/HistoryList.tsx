@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useStore } from '../store/useStore'
+import { useLang } from '../i18n'
 import LeaveCard from './LeaveCard'
 import { History } from 'lucide-react'
 
@@ -8,6 +9,7 @@ type Tab = 'completed' | 'cancelled'
 export default function HistoryList() {
   const leaves = useStore((s) => s.leaves)
   const currentEmployeeId = useStore((s) => s.currentEmployeeId)
+  const { t } = useLang()
   const [activeTab, setActiveTab] = useState<Tab>('completed')
 
   const completedLeaves = useMemo(() => {
@@ -23,8 +25,8 @@ export default function HistoryList() {
   }, [leaves, currentEmployeeId])
 
   const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: 'completed', label: '已结束', count: completedLeaves.length },
-    { key: 'cancelled', label: '已取消', count: cancelledLeaves.length },
+    { key: 'completed', label: t('history.completed'), count: completedLeaves.length },
+    { key: 'cancelled', label: t('history.cancelled'), count: cancelledLeaves.length },
   ]
 
   const currentList = activeTab === 'completed' ? completedLeaves : cancelledLeaves
@@ -34,7 +36,7 @@ export default function HistoryList() {
       <div className="px-5 py-4 border-b border-slate-100">
         <div className="flex items-center gap-2 mb-3">
           <History className="w-5 h-5 text-slate-400" />
-          <h3 className="font-semibold text-slate-800">历史记录</h3>
+          <h3 className="font-semibold text-slate-800">{t('history.title')}</h3>
         </div>
 
         <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
@@ -64,7 +66,7 @@ export default function HistoryList() {
               {activeTab === 'completed' ? '📭' : '✅'}
             </div>
             <p className="text-slate-400 text-sm">
-              {activeTab === 'completed' ? '暂无已结束的假期' : '没有已取消的记录'}
+              {activeTab === 'completed' ? t('history.noCompleted') : t('history.noCancelled')}
             </p>
           </div>
         ) : (

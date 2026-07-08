@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useStore } from '../store/useStore'
-import { LEAVE_TYPE_LABELS, type LeaveType } from '../types'
+import { useLang } from '../i18n'
+import { type LeaveType } from '../types'
 import { X, AlertTriangle } from 'lucide-react'
 import { format } from 'date-fns'
 
@@ -13,6 +14,7 @@ export default function LeaveForm() {
   const createLeave = useStore((s) => s.createLeave)
   const updateLeave = useStore((s) => s.updateLeave)
   const checkConflict = useStore((s) => s.checkConflict)
+  const { t } = useLang()
 
   const [startDate, setStartDate] = useState(format(new Date(), 'yyyy-MM-dd'))
   const [endDate, setEndDate] = useState(format(new Date(), 'yyyy-MM-dd'))
@@ -42,12 +44,16 @@ export default function LeaveForm() {
     const conflict = checkConflict(currentEmployeeId, sd, ed, editingLeave?.id)
     if (conflict) {
       setConflictWarning(
-        `⚠ 日期与已有请假冲突：${conflict.startDate} ~ ${conflict.endDate}（${LEAVE_TYPE_LABELS[conflict.type]}）`
+        t('leaveForm.conflictWarning', {
+          type: t('leaveTypes.' + conflict.type),
+          start: conflict.startDate,
+          end: conflict.endDate,
+        })
       )
     } else {
       setConflictWarning('')
     }
-  }, [currentEmployeeId, editingLeave, checkConflict])
+  }, [currentEmployeeId, editingLeave, checkConflict, t])
 
   useEffect(() => {
     checkConflicts(startDate, endDate)
@@ -58,11 +64,11 @@ export default function LeaveForm() {
     setError('')
 
     if (!startDate || !endDate) {
-      setError('请选择起止日期')
+      setError(t('leaveForm.errorDatesRequired'))
       return
     }
     if (endDate < startDate) {
-      setError('结束日期不能早于开始日期')
+      setError(t('leaveForm.errorEndBeforeStart'))
       return
     }
     if (!currentEmployeeId) return
@@ -70,7 +76,13 @@ export default function LeaveForm() {
     // final conflict check
     const conflict = checkConflict(currentEmployeeId, startDate, endDate, editingLeave?.id)
     if (conflict) {
-      setError(`日期冲突：${conflict.startDate} ~ ${conflict.endDate} 已有${LEAVE_TYPE_LABELS[conflict.type]}记录`)
+      setError(
+        t('leaveForm.conflictError', {
+          type: t('leaveTypes.' + conflict.type),
+          start: conflict.startDate,
+          end: conflict.endDate,
+        })
+      )
       return
     }
 
@@ -87,7 +99,7 @@ export default function LeaveForm() {
         {/* header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <h3 className="font-semibold text-slate-800 text-lg">
-            {editingLeave ? '修改请假' : '新建请假'}
+            {editingLeave ? t('leaveForm.editLeave') : t('leaveForm.newLeave')}
           </h3>
           <button
             onClick={closeForm}
@@ -102,7 +114,7 @@ export default function LeaveForm() {
           {/* date range */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1.5">开始日期</label>
+              <label className="block text-sm font-medium text-slate-600 mb-1.5">{t('leaveForm.startDate')}</label>
               <input
                 type="date"
                 value={startDate}
@@ -115,7 +127,7 @@ export default function LeaveForm() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1.5">结束日期</label>
+              <label className="block text-sm font-medium text-slate-600 mb-1.5">{t('leaveForm.endDate')}</label>
               <input
                 type="date"
                 value={endDate}
@@ -137,7 +149,7 @@ export default function LeaveForm() {
 
           {/* leave type */}
           <div>
-            <label className="block text-sm font-medium text-slate-600 mb-1.5">请假类型</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1.5">{t('leaveForm.leaveType')}</label>
             <div className="grid grid-cols-5 gap-2">
               {LEAVE_TYPES.map((lt) => (
                 <button
@@ -150,7 +162,7 @@ export default function LeaveForm() {
                       : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
                   }`}
                 >
-                  {LEAVE_TYPE_LABELS[lt]}
+                  {t('leaveTypes.' + lt)}
                 </button>
               ))}
             </div>
@@ -158,11 +170,11 @@ export default function LeaveForm() {
 
           {/* reason */}
           <div>
-            <label className="block text-sm font-medium text-slate-600 mb-1.5">请假原因</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1.5">{t('leaveForm.reason')}</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="请输入请假原因..."
+              placeholder={t('leaveForm.reasonPlaceholder')}
               rows={3}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-all resize-none"
               required
@@ -183,7 +195,7 @@ export default function LeaveForm() {
               onClick={closeForm}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium text-sm hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              取消
+              {t('leaveForm.cancel')}
             </button>
             <button
               type="submit"
@@ -194,7 +206,7 @@ export default function LeaveForm() {
                   : 'bg-indigo-600 text-white hover:bg-indigo-700'
               }`}
             >
-              {editingLeave ? '保存修改' : '提交申请'}
+              {editingLeave ? t('leaveForm.save') : t('leaveForm.submit')}
             </button>
           </div>
         </form>

@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { format, parseISO, isSameMonth, isToday, addDays } from 'date-fns'
 import { useStore } from '../store/useStore'
+import { useLang } from '../i18n'
 import { getMonthDays, getCalendarPadding } from '../utils/helpers'
 import { LEAVE_TYPE_COLORS } from '../types'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
 
 interface DayLeaveInfo {
   id: string
@@ -31,11 +30,14 @@ export default function Calendar() {
   const setExtendingLeave = useStore((s) => s.setExtendingLeave)
   const extendLeaveToDate = useStore((s) => s.extendLeaveToDate)
   const getLeaveById = useStore((s) => s.getLeaveById)
+  const { t, getWeekdays } = useLang()
 
   const [hoverExtendDay, setHoverExtendDay] = useState<string | null>(null)
 
   const days = useMemo(() => getMonthDays(year, month), [year, month])
   const padding = useMemo(() => getCalendarPadding(year, month), [year, month])
+
+  const weekdays = getWeekdays()
 
   // Build a richer leave map with isStart/isEnd flags
   const leaveMap = useMemo(() => {
@@ -117,7 +119,7 @@ export default function Calendar() {
       {/* header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h2 className="font-semibold text-slate-800 text-lg">
-          {year} 年 {month + 1} 月
+          {t('calendar.yearMonth', { year: String(year), month: String(month + 1) })}
         </h2>
         <div className="flex gap-1">
           <button
@@ -138,19 +140,19 @@ export default function Calendar() {
       {/* extend mode banner */}
       {extendingLeave && (
         <div className="px-5 py-2 bg-indigo-50 border-b border-indigo-100 text-sm text-indigo-700 flex items-center justify-between">
-          <span>延长模式：点击结束日期之后的日期来延长假期</span>
+          <span>{t('calendar.extendMode')}</span>
           <button
             onClick={() => setExtendingLeave(null)}
             className="text-xs px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
           >
-            取消延长
+            {t('calendar.cancelExtend')}
           </button>
         </div>
       )}
 
       {/* weekday headers */}
       <div className="grid grid-cols-7 px-3 pt-3 pb-1">
-        {WEEKDAYS.map((w) => (
+        {weekdays.map((w) => (
           <div key={w} className="text-center text-xs font-medium text-slate-400 py-1">
             {w}
           </div>
@@ -218,7 +220,7 @@ export default function Calendar() {
                 <div
                   onClick={(e) => handleEndDayClick(e, myEndLeave.id)}
                   className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-indigo-600 z-10"
-                  title="点击延长假期"
+                  title={t('calendar.clickToExtend')}
                 >
                   <Plus className="w-3 h-3" />
                 </div>
@@ -244,25 +246,19 @@ export default function Calendar() {
 
       {/* legend */}
       <div className="px-5 py-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
-        <span className="font-medium text-slate-600">图例：</span>
+        <span className="font-medium text-slate-600">{t('calendar.legend')}</span>
         {currentEmp && (
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: currentEmp.color }} />
-            当前员工
+            {t('calendar.currentEmployee')}
           </span>
         )}
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />年假
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />事假
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-500" />病假
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />调休
-        </span>
+        {(['annual', 'personal', 'sick', 'comp'] as const).map((lt) => (
+          <span key={lt} className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: LEAVE_TYPE_COLORS[lt] }} />
+            {t('leaveTypes.' + lt)}
+          </span>
+        ))}
       </div>
     </div>
   )

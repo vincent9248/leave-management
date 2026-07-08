@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../store/useStore'
+import { useLang } from '../i18n'
 import { DEPARTMENTS } from '../types'
 import { Plus, Pencil, Trash2, X, Check, Users } from 'lucide-react'
 
@@ -10,6 +11,7 @@ export default function EmployeeManager() {
   const removeEmployee = useStore((s) => s.removeEmployee)
   const currentEmployeeId = useStore((s) => s.currentEmployeeId)
   const setCurrentEmployee = useStore((s) => s.setCurrentEmployee)
+  const { t } = useLang()
 
   const [showAdd, setShowAdd] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -45,9 +47,9 @@ export default function EmployeeManager() {
       <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Users className="w-5 h-5 text-indigo-500" />
-          <h3 className="font-semibold text-slate-800">员工管理</h3>
+          <h3 className="font-semibold text-slate-800">{t('employeeManager.title')}</h3>
           <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
-            {employees.length} 人
+            {employees.length} {t('employeeManager.people')}
           </span>
         </div>
         <button
@@ -55,7 +57,7 @@ export default function EmployeeManager() {
           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-200 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          添加员工
+          {t('employeeManager.addEmployee')}
         </button>
       </div>
 
@@ -64,18 +66,18 @@ export default function EmployeeManager() {
         <div className="px-5 py-4 bg-indigo-50/50 border-b border-indigo-100">
           <div className="flex gap-3 items-end">
             <div className="flex-1">
-              <label className="block text-xs font-medium text-slate-500 mb-1">姓名</label>
+              <label className="block text-xs font-medium text-slate-500 mb-1">{t('employeeManager.name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="请输入员工姓名"
+                placeholder={t('employeeManager.namePlaceholder')}
                 className="w-full px-3 py-2 rounded-xl border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all"
                 autoFocus
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">部门</label>
+              <label className="block text-xs font-medium text-slate-500 mb-1">{t('employeeManager.department')}</label>
               <select
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
@@ -90,7 +92,7 @@ export default function EmployeeManager() {
               onClick={handleAdd}
               className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors cursor-pointer"
             >
-              确认
+              {t('employeeManager.confirm')}
             </button>
           </div>
         </div>
@@ -149,30 +151,34 @@ export default function EmployeeManager() {
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-slate-800 text-sm">{emp.name}</span>
                       {isCurrent && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-600">当前</span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-600">
+                          {t('employeeManager.current')}
+                        </span>
                       )}
                     </div>
                     <div className="text-xs text-slate-400">{emp.department}</div>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-400">
                     {activeLeaves > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">{activeLeaves} 进行中</span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
+                        {activeLeaves} {t('employeeManager.inProgress')}
+                      </span>
                     )}
                     <button
                       onClick={() => startEdit(emp)}
                       className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-indigo-500 transition-all cursor-pointer"
-                      title="编辑"
+                      title={t('employeeManager.edit')}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => {
-                        if (window.confirm(`确定删除员工「${emp.name}」吗？该员工的进行中请假将被自动取消。`)) {
+                        if (window.confirm(t('employeeManager.deleteConfirm', { name: emp.name }))) {
                           removeEmployee(emp.id)
                         }
                       }}
                       className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-all cursor-pointer"
-                      title="删除"
+                      title={t('employeeManager.delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -181,7 +187,7 @@ export default function EmployeeManager() {
                         onClick={() => setCurrentEmployee(emp.id)}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-500 hover:bg-indigo-50 transition-colors cursor-pointer"
                       >
-                        切换
+                        {t('employeeManager.switch')}
                       </button>
                     )}
                   </div>

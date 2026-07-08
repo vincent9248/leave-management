@@ -1,20 +1,31 @@
 import type { LeaveRecord } from '../types'
-import { LEAVE_TYPE_LABELS } from '../types'
 
-export function exportLeavesToCsv(leaves: LeaveRecord[], employees: { id: string; name: string; department: string }[]): void {
+type Tfn = (path: string, vars?: Record<string, string | number>) => string
+
+export function exportLeavesToCsv(
+  leaves: LeaveRecord[],
+  employees: { id: string; name: string; department: string }[],
+  t: Tfn
+): void {
   const empMap = new Map(employees.map((e) => [e.id, e]))
 
-  const header = '员工姓名,部门,请假类型,开始日期,结束日期,天数,状态,原因,创建时间,更新时间'
+  const header = t('csv.header')
   const rows = leaves.map((l) => {
     const emp = empMap.get(l.employeeId)
     const start = new Date(l.startDate)
     const end = new Date(l.endDate)
     const days = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1
-    const statusLabel = l.status === 'active' ? '进行中' : l.status === 'completed' ? '已结束' : '已取消'
+    const statusLabel =
+      l.status === 'active'
+        ? t('csv.statusActive')
+        : l.status === 'completed'
+          ? t('csv.statusCompleted')
+          : t('csv.statusCancelled')
+    const typeLabel = t('leaveTypes.' + l.type)
     return [
-      emp?.name ?? '未知',
+      emp?.name ?? t('csv.unknown'),
       emp?.department ?? '',
-      LEAVE_TYPE_LABELS[l.type],
+      typeLabel,
       l.startDate,
       l.endDate,
       days,
@@ -33,7 +44,7 @@ export function exportLeavesToCsv(leaves: LeaveRecord[], employees: { id: string
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `请假记录_${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = t('csv.filename', { date: new Date().toISOString().slice(0, 10) })
   a.click()
   URL.revokeObjectURL(url)
 }
